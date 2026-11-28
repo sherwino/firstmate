@@ -174,7 +174,7 @@ fm_ship_voice_rule() {
 }
 
 # fm_ship_conventions <no-mistakes|direct-PR|local-only> [<forge>]
-# Single owner of the commit-message, PR-title, and pushed-branch naming rules a
+# Single owner of the commit-message, PR-title, PR-body, and pushed-branch rules a
 # ship worker follows; bin/fm-brief.sh and bin/fm-promote.sh render it ahead of
 # the Definition of done. The pushed branch is the task's ship branch itself
 # (no-mistakes pushes the current branch name verbatim), so firstmate assigns the
@@ -197,6 +197,11 @@ fm_ship_conventions() {  # <mode> [<forge>]
   printf '%s\n' 'The PR title follows the same format, because a squash merge lands the PR title on the default branch.'
   # shellcheck disable=SC2016  # single quotes are deliberate: the backticks must stay literal
   printf '%s\n' 'After the PR exists, read its title back with `gh-axi pr view <number>`; when it is not a Conventional Commits title, correct it with `gh-axi pr edit <number> --title "<title>"`, a title the pipeline generated included.'
+  # shellcheck disable=SC2016  # single quotes are deliberate: the backticks must stay literal
+  printf '%s\n' 'The PR body follows the repository PR template when one exists (for example `.github/PULL_REQUEST_TEMPLATE.md`, `.github/pull_request_template.md`, or a `docs/` or root variant), with every section filled in; with no template, use a short standard: Summary (what changed, where, why, the ticket when there is one, known limitations) and Test plan (the exact commands and outcomes, and what was not verified and why).'
+  printf '%s\n' 'The body never contains a pasted request or an Intent section, decision history, pipeline step write-ups, or any AI or assistant attribution.'
+  # shellcheck disable=SC2016  # single quotes are deliberate: the backticks must stay literal
+  printf '%s\n' 'After the PR exists, read its body back with `gh-axi pr view <number>`; when it does not have that shape, rewrite it with `gh-axi pr edit <number> --body "<body>"`, a body the pipeline generated included.'
 }
 
 # Return 0 when a Task subsection still consists only of its scaffold

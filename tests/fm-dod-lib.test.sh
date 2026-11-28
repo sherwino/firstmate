@@ -396,15 +396,21 @@ test_ship_conventions_by_mode() {
     assert_contains "$out" "https://conventionalbranch.org/" "$mode: pushed-branch rule missing"
     assert_contains "$out" "The PR title follows the same format" "$mode: PR-title rule missing"
     assert_contains "$out" "gh-axi pr edit <number> --title" "$mode: PR-title correction path missing"
+    assert_contains "$out" "PR body follows the repository PR template" "$mode: PR-body template rule missing"
+    assert_contains "$out" "Summary (" "$mode: PR-body standard fallback missing"
+    assert_contains "$out" "AI or assistant attribution" "$mode: PR-body exclusions missing"
+    assert_contains "$out" "gh-axi pr edit <number> --body" "$mode: PR-body correction path missing"
   done
   out=$(fm_ship_conventions local-only)
   assert_not_contains "$out" "conventionalbranch.org" "local-only: a never-pushed branch got a remote-name rule"
   assert_not_contains "$out" "PR title" "local-only: a task with no PR got a PR-title rule"
+  assert_not_contains "$out" "PR body" "local-only: a task with no PR got a PR-body rule"
   out=$(fm_ship_conventions direct-PR gerrit)
   assert_contains "$out" "Conventional Commits" "gerrit: commit rule missing"
   assert_not_contains "$out" "PR title" "gerrit: a forge with no pull requests got a PR-title rule"
+  assert_not_contains "$out" "PR body" "gerrit: a forge with no pull requests got a PR-body rule"
   fm_ship_conventions bogus >/dev/null 2>&1 && fail "an unknown mode was rendered"
-  pass "fm_ship_conventions renders the commit, PR-title, and branch rules per mode"
+  pass "fm_ship_conventions renders the commit, PR-title, PR-body, and branch rules per mode"
 }
 
 test_scout_done_is_not_gated
