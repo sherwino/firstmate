@@ -1146,6 +1146,10 @@ test_ship_brief_carries_conventional_naming() {
   done
   assert_grep 'The PR title follows the same format' "$home/data/brief-conv-no-mistakes/brief.md" \
     "no-mistakes: brief has no PR-title rule"
+  assert_grep 'The PR body follows the repository PR template' "$home/data/brief-conv-no-mistakes/brief.md" \
+    "no-mistakes: brief has no PR-body rule"
+  assert_no_grep 'PR body' "$home/data/brief-conv-local-only/brief.md" \
+    "local-only: brief has a PR-body rule for a task with no PR"
   assert_no_grep 'conventionalbranch.org' "$home/data/brief-conv-local-only/brief.md" \
     "local-only: brief has a remote branch-name rule for a branch that is never pushed"
   for type in feat fix docs refactor chore; do
