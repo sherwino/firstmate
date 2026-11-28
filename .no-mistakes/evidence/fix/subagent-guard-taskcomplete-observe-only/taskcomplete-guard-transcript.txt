@@ -1,0 +1,24 @@
+# Real bin/fm-subagent-pretool-check.sh invoked via the tracked .claude/settings.json hook command, Claude PreToolUse JSON on stdin.
+# before = clone at base d0982bb7, after = clone at 1aeac90a; each a plain primary checkout with state/.
+== S1 regression: TaskComplete before vs after ==
+[before] tool=TaskComplete         exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+[after] tool=TaskComplete         exit=0 stdout='' stderr=<empty>
+[after] tool=task_complete        exit=0 stdout='' stderr=<empty>
+== S2 adversarial: near-misses and work-creating tools still denied ==
+[after] tool=TaskCompleteAgent    exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+[after] tool=TaskCompleter        exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+[after] tool=CompleteTask         exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+[after] tool=RemoteTaskComplete   exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+[after] tool=Task                 exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+[after] tool=Agent                exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+[after] tool=TaskCreateAgent      exit=2 stdout='' stderr=deny | [subagent-dispatch] the firstmate primary dispatches through
+== S3 existing observe/plan-only tools still allowed ==
+[after] tool=TaskStop             exit=0 stdout='' stderr=<empty>
+[after] tool=TaskOutput           exit=0 stdout='' stderr=<empty>
+[after] tool=KillShell            exit=0 stdout='' stderr=<empty>
+[after] tool=TaskCreate           exit=0 stdout='' stderr=<empty>
+[after] tool=Bash                 exit=0 stdout='' stderr=<empty>
+== S4 crewmate linked worktree stays inert ==
+[wt] tool=Agent                exit=0 stdout='' stderr=<empty>
+== S5 escape hatch still works ==
+[after] tool=Agent FM_ALLOW_SUBAGENT=1 exit=0
