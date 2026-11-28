@@ -1,0 +1,37 @@
+=== fm-brief.sh pr-body-nm some-proj --mode no-mistakes 
+# Commit and PR conventions
+Every commit message follows Conventional Commits (https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): summary`, with a lowercase type (feat, fix, docs, refactor, perf, test, build, ci, chore, revert) and, when the change sits in one package, plugin, or area, that name as the scope, for example `fix(quick-brick-player-brightcove): address issue with continue watching`.
+A commit or PR format the project itself documents takes precedence over this one.
+Your ship branch is the name the remote sees, and firstmate already named it to follow the branch convention of this project (Conventional Branch, https://conventionalbranch.org/, by default): never rename it or push under another name.
+The PR title follows the same format, because a squash merge lands the PR title on the default branch.
+After the PR exists, read its title back with `gh-axi pr view <number>`; when it is not a Conventional Commits title, correct it with `gh-axi pr edit <number> --title "<title>"`, a title the pipeline generated included.
+The PR body follows the repository PR template when one exists (for example `.github/PULL_REQUEST_TEMPLATE.md`, `.github/pull_request_template.md`, or a `docs/` or root variant), with every section filled in; with no template, use a short standard: Summary (what changed, where, why, the ticket when there is one, known limitations) and Test plan (the exact commands and outcomes, and what was not verified and why).
+The body never contains a pasted request or an Intent section, decision history, pipeline step write-ups, or any AI or assistant attribution.
+After the PR exists, read its body back with `gh-axi pr view <number> --full`; when it does not have that shape, write the new body to a file and rewrite it with `gh-axi pr edit <number> --body-file <path>`, a body the pipeline generated included.
+
+
+=== fm-brief.sh pr-body-dp some-proj --mode direct-PR 
+# Commit and PR conventions
+Every commit message follows Conventional Commits (https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): summary`, with a lowercase type (feat, fix, docs, refactor, perf, test, build, ci, chore, revert) and, when the change sits in one package, plugin, or area, that name as the scope, for example `fix(quick-brick-player-brightcove): address issue with continue watching`.
+A commit or PR format the project itself documents takes precedence over this one.
+Your ship branch is the name the remote sees, and firstmate already named it to follow the branch convention of this project (Conventional Branch, https://conventionalbranch.org/, by default): never rename it or push under another name.
+The PR title follows the same format, because a squash merge lands the PR title on the default branch.
+After the PR exists, read its title back with `gh-axi pr view <number>`; when it is not a Conventional Commits title, correct it with `gh-axi pr edit <number> --title "<title>"`, a title the pipeline generated included.
+The PR body follows the repository PR template when one exists (for example `.github/PULL_REQUEST_TEMPLATE.md`, `.github/pull_request_template.md`, or a `docs/` or root variant), with every section filled in; with no template, use a short standard: Summary (what changed, where, why, the ticket when there is one, known limitations) and Test plan (the exact commands and outcomes, and what was not verified and why).
+The body never contains a pasted request or an Intent section, decision history, pipeline step write-ups, or any AI or assistant attribution.
+After the PR exists, read its body back with `gh-axi pr view <number> --full`; when it does not have that shape, write the new body to a file and rewrite it with `gh-axi pr edit <number> --body-file <path>`, a body the pipeline generated included.
+
+
+=== fm-brief.sh pr-body-lo some-proj --mode local-only 
+# Commit and PR conventions
+Every commit message follows Conventional Commits (https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): summary`, with a lowercase type (feat, fix, docs, refactor, perf, test, build, ci, chore, revert) and, when the change sits in one package, plugin, or area, that name as the scope, for example `fix(quick-brick-player-brightcove): address issue with continue watching`.
+A commit or PR format the project itself documents takes precedence over this one.
+
+
+=== fm-brief.sh pr-body-gr some-proj --mode direct-PR --forge gerrit --shape squash
+# Commit and PR conventions
+Every commit message follows Conventional Commits (https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): summary`, with a lowercase type (feat, fix, docs, refactor, perf, test, build, ci, chore, revert) and, when the change sits in one package, plugin, or area, that name as the scope, for example `fix(quick-brick-player-brightcove): address issue with continue watching`.
+A commit or PR format the project itself documents takes precedence over this one.
+Your ship branch is the name the remote sees, and firstmate already named it to follow the branch convention of this project (Conventional Branch, https://conventionalbranch.org/, by default): never rename it or push under another name.
+
+
