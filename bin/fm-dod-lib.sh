@@ -201,7 +201,7 @@ fm_ship_conventions() {  # <mode> [<forge>]
   printf '%s\n' 'The PR body follows the repository PR template when one exists (for example `.github/PULL_REQUEST_TEMPLATE.md`, `.github/pull_request_template.md`, or a `docs/` or root variant), with every section filled in; with no template, use a short standard: Summary (what changed, where, why, the ticket when there is one, known limitations) and Test plan (the exact commands and outcomes, and what was not verified and why).'
   printf '%s\n' 'The body never contains a pasted request or an Intent section, decision history, pipeline step write-ups, or any AI or assistant attribution.'
   # shellcheck disable=SC2016  # single quotes are deliberate: the backticks must stay literal
-  printf '%s\n' 'After the PR exists, read its body back with `gh-axi pr view <number>`; when it does not have that shape, rewrite it with `gh-axi pr edit <number> --body "<body>"`, a body the pipeline generated included.'
+  printf '%s\n' 'After the PR exists, read its body back with `gh-axi pr view <number> --full`; when it does not have that shape, write the new body to a file and rewrite it with `gh-axi pr edit <number> --body-file <path>`, a body the pipeline generated included.'
 }
 
 # Return 0 when a Task subsection still consists only of its scaffold

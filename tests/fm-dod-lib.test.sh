@@ -399,7 +399,7 @@ test_ship_conventions_by_mode() {
     assert_contains "$out" "PR body follows the repository PR template" "$mode: PR-body template rule missing"
     assert_contains "$out" "Summary (" "$mode: PR-body standard fallback missing"
     assert_contains "$out" "AI or assistant attribution" "$mode: PR-body exclusions missing"
-    assert_contains "$out" "gh-axi pr edit <number> --body" "$mode: PR-body correction path missing"
+    assert_contains "$out" "gh-axi pr edit <number> --body-file <path>" "$mode: PR-body correction path missing"
   done
   out=$(fm_ship_conventions local-only)
   assert_not_contains "$out" "conventionalbranch.org" "local-only: a never-pushed branch got a remote-name rule"
