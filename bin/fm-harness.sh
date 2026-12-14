@@ -132,9 +132,8 @@ harness_marker() {
   # copilot 1.0.93, alongside COPILOT_AGENT_SESSION_ID and
   # COPILOT_CLI_BINARY_VERSION). Tested before CLAUDECODE for cursor's reason
   # above: an inherited CLAUDECODE must not rename a Copilot session when
-  # ancestry has nothing to arbitrate with. Copilot is verified as a PRIMARY
-  # only; bin/fm-spawn.sh has no copilot launch template, so it is never
-  # dispatched as a worker.
+  # ancestry has nothing to arbitrate with. A Copilot crewmate or scout tool
+  # shell carries the same marker (verified, copilot 1.0.125).
   [ "${COPILOT_CLI:-}" = "1" ] && { echo copilot; return; }
   [ "${CLAUDECODE:-}" = "1" ] && { echo claude; return; }
   if [ "${PI_CODING_AGENT:-}" = "true" ]; then
