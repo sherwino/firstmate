@@ -169,7 +169,7 @@
 #   profile consultation. A --secondmate spawn is exempt and resolves the SECONDMATE
 #   harness (config/secondmate-harness -> config/crew-harness -> own), so the
 #   secondmate-vs-crewmate split is DURABLE across every respawn (recovery,
-#   /updatefirstmate, restart). A bare adapter name (claude|codex|opencode|pi|pi-signed|grok|kimi|cursor|gemini|muse|rovo|omp|agy|devin)
+#   /updatefirstmate, restart). A bare adapter name (claude|codex|opencode|pi|pi-signed|grok|kimi|cursor|gemini|muse|rovo|omp|agy|devin|copilot)
 #   overrides it for this spawn (either kind). A non-flag string containing
 #   whitespace is treated as a RAW launch command - the escape hatch for verifying
 #   new adapters. For pi and pi-signed, fm-spawn resolves the selected executable
@@ -380,7 +380,7 @@
 # plus a gitignored .fm-grok-turnend worktree pointer and a state token.
 # muse installs no hook at all - its plugin engine is off in the default build - so
 # it writes state/<id>.muse-session to bind the pane to muse's own session event
-# log; muse, gemini, agy, and devin are crewmate/scout only and are refused for --secondmate.
+# log; muse, gemini, agy, devin, and copilot are crewmate/scout only and are refused for --secondmate.
 # rovo installs no hook either - its eventHooks fire at tool granularity only,
 # never turn-end - so it carries no busy-source wiring at all and no turn-end
 # hook. A positional brief is dead-on-arrival (rovo loads, never works, and drops
@@ -1826,7 +1826,7 @@ if [ "$RELAUNCH" -eq 1 ]; then
   }
 elif [ "$KIND" = secondmate ]; then
   case "${POS[1]:-}" in
-  '' | claude | codex | opencode | pi | pi-signed | grok | kimi | cursor | gemini | muse | rovo | omp | agy | devin)
+  '' | claude | codex | opencode | pi | pi-signed | grok | kimi | cursor | gemini | muse | rovo | omp | agy | devin | copilot)
     ARG3=${POS[1]:-}
     ;;
   *' '*)
@@ -2139,6 +2139,16 @@ launch_template() {
   # appends native worker lifecycle hooks. Clear NO_COLOR so the shared
   # composer guard can distinguish the dim placeholder from a real draft.
   devin) printf '%s' 'env -u CLAUDECODE -u PI_CODING_AGENT -u GROK_AGENT -u FM_PI_HARNESS -u FM_OMP_HARNESS -u ATLASSIAN_AGENT_TYPE -u ROVODEV_CLI -u NO_COLOR __DEVINBIN__ --permission-mode dangerous --respect-workspace-trust false --config __DEVINCONFIG__ __MODELFLAG__-- "$(__OPINPUT__ encode launch-brief < __BRIEF__)"' ;;
+  # GitHub Copilot CLI: -i starts the interactive session and submits the
+  # typed launch envelope as its first prompt. COPILOT_ALLOW_ALL=true (exactly
+  # "true") trusts the fresh worktree without the folder-trust prompt, which is
+  # also what loads the worktree's .claude/settings.local.json busy hooks
+  # written below; --yolo approves every tool, path, and URL, and --no-ask-user
+  # keeps the question form from parking an unattended worker. Copilot sets its
+  # own COPILOT_CLI marker on tool subprocesses, so an inherited one is cleared
+  # by the outer wrap below like every other harness's. NO_COLOR is cleared so
+  # the shared composer guard can read Copilot's styling.
+  copilot) printf '%s' 'env -u CLAUDECODE -u PI_CODING_AGENT -u GROK_AGENT -u FM_PI_HARNESS -u FM_OMP_HARNESS -u ATLASSIAN_AGENT_TYPE -u ROVODEV_CLI -u NO_COLOR COPILOT_ALLOW_ALL=true __COPILOTBIN__ --yolo --no-ask-user __MODELFLAG____EFFORTFLAG__-i "$(__OPINPUT__ encode launch-brief < __BRIEF__)"' ;;
   # Kimi Code rejects a positional prompt, so it launches bare and receives
   # only an absolute brief pointer after the TUI readiness gate below.
   # Its turn-end signal is a globally configured Stop hook plus a guarded
@@ -2236,10 +2246,6 @@ case "$ARG3" in
     harness_src='config/crew-harness'
   fi
   LAUNCH=$(launch_template "$HARNESS" "$KIND") || {
-    if [ "$HARNESS" = copilot ]; then
-      echo "error: copilot is verified as a primary harness only and has no worker launch template; set config/crew-harness (and config/secondmate-harness for secondmates) to a verified worker harness such as claude" >&2
-      exit 1
-    fi
     echo "error: no launch template for harness '$HARNESS' (from $harness_src or detection); pass a raw launch command to use an unverified adapter" >&2
     exit 1
   }
@@ -2247,10 +2253,6 @@ case "$ARG3" in
 *)
   HARNESS=$ARG3
   LAUNCH=$(launch_template "$HARNESS" "$KIND") || {
-    if [ "$HARNESS" = copilot ]; then
-      echo "error: copilot is verified as a primary harness only and has no worker launch template; pass a verified worker harness such as claude" >&2
-      exit 1
-    fi
     echo "error: unknown harness '$HARNESS'; pass a raw launch command to use an unverified adapter" >&2
     exit 1
   }
@@ -2275,6 +2277,13 @@ if [ "$KIND" = secondmate ] && { [ "$HARNESS" = muse ] || [ "$HARNESS" = gemini 
   echo "error: $HARNESS is a verified crewmate/scout adapter only and cannot run a secondmate; it has no primary supervision protocol. Select a harness verified for secondmates." >&2
   exit 1
 fi
+# copilot runs a primary through docs/supervision-protocols/copilot.md, but only
+# its worker launch, hooks, and lifecycle are verified; no secondmate launch,
+# liveness, or home handoff is (copilot 1.0.125).
+if [ "$KIND" = secondmate ] && [ "$HARNESS" = copilot ]; then
+  echo "error: copilot is a verified crewmate/scout adapter only and cannot run a secondmate; no copilot secondmate launch is verified. Select a harness verified for secondmates." >&2
+  exit 1
+fi
 
 # rovo carries the same primary-supervision gap as muse: no turn-end hook, no
 # verified primary integration, so a secondmate (a firstmate instance that must
@@ -2289,6 +2298,12 @@ case "$HARNESS" in
 devin)
   DEVIN_BIN=$(command -v devin) || {
     echo "error: devin executable not found on PATH" >&2
+    exit 1
+  }
+  ;;
+copilot)
+  COPILOT_BIN=$(command -v copilot) || {
+    echo "error: copilot executable not found on PATH" >&2
     exit 1
   }
   ;;
@@ -2557,7 +2572,7 @@ model_flag_for_harness() {
   local harness=$1 model=$2
   [ -n "$model" ] && [ "$model" != default ] || return 0
   case "$harness" in
-  claude | codex | opencode | pi | pi-signed | grok | kimi | cursor | gemini | muse | rovo | omp | agy | devin)
+  claude | codex | opencode | pi | pi-signed | grok | kimi | cursor | gemini | muse | rovo | omp | agy | devin | copilot)
     printf -- '--model %s ' "$(shell_quote "$model")"
     ;;
   esac
@@ -2609,6 +2624,16 @@ effort_flag_for_harness() {
       printf -- '--codex-effort %s ' "$(shell_quote ultra)"
       ;;
     low | medium | high | xhigh | max) printf -- '--thinking %s ' "$(shell_quote "$effort")" ;;
+    esac
+    ;;
+  copilot)
+    # Copilot 1.0.125 --reasoning-effort names none|minimal|low|medium|high|xhigh|max,
+    # and which levels apply depends on the model. The default `auto` model
+    # offers none, so effort rides only an explicit model; an interactive
+    # session warns and keeps the model default for a level its model lacks.
+    [ -n "$model" ] && [ "$model" != default ] && [ "$model" != auto ] || return 0
+    case "$effort" in
+    low | medium | high | xhigh | max) printf -- '--reasoning-effort %s ' "$(shell_quote "$effort")" ;;
     esac
     ;;
   omp)
@@ -4443,7 +4468,7 @@ if [ "$KIND" != secondmate ]; then
     }
     [ "$RELAUNCH" -ne 1 ] || RELAUNCH_REPLACEMENT_BUSY_GEN=$BUSY_GEN
     ;;
-  gemini | devin)
+  gemini | devin | copilot)
     if [ "$RAW_LAUNCH" -eq 0 ]; then
       BUSY_GEN=$("$FM_ROOT/bin/fm-busy-event.sh" arm "$STATE_REAL" "$ID") || {
         echo "error: failed to arm the busy-state contract for $ID" >&2
@@ -4485,6 +4510,28 @@ if [ "$KIND" != secondmate ]; then
 {"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"$j_submit"}]}],"Stop":[{"hooks":[{"type":"command","command":"$j_stop"}]}],"StopFailure":[{"hooks":[{"type":"command","command":"$j_stopfail"}]}],"SessionEnd":[{"hooks":[{"type":"command","command":"$j_sessionend"}]}]}}
 EOF
     exclude_path '.claude/settings.local.json'
+    ;;
+  copilot)
+    if [ "$RAW_LAUNCH" -eq 0 ]; then
+      # Copilot reads a trusted worktree's .claude/settings.local.json hooks
+      # under Claude Code's event names, so the busy hooks use Claude's file and
+      # shape with Copilot's own source. UserPromptSubmit opens a turn, Stop
+      # closes normal completion, and SessionEnd closes shutdown. A Ctrl+C
+      # cancellation fires no Stop, so fm-control invalidates to unknown instead
+      # (verified live, copilot 1.0.125). Copilot has no StopFailure event.
+      # Stdout is silenced because a Copilot hook answers in JSON on stdout,
+      # and Stop wakes the watcher only when its generation is still current.
+      mkdir -p "$WT/.claude"
+      busy_cmd_prefix="$(shell_quote "$FM_ROOT/bin/fm-busy-event.sh") apply $(shell_quote "$STATE_REAL") $(shell_quote "$ID")"
+      busy_suffix="--gen $(shell_quote "$BUSY_GEN") --source copilot-hook"
+      c_submit=$(json_escape "$busy_cmd_prefix busy $busy_suffix --event user-prompt-submit >/dev/null 2>&1 || true")
+      c_stop=$(json_escape "$busy_cmd_prefix idle $busy_suffix --event stop >/dev/null 2>&1 && touch $(shell_quote "$TURNEND"); true")
+      c_sessionend=$(json_escape "$busy_cmd_prefix idle $busy_suffix --event session-end >/dev/null 2>&1 || true")
+      cat >"$WT/.claude/settings.local.json" <<EOF
+{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"$c_submit"}]}],"Stop":[{"hooks":[{"type":"command","command":"$c_stop"}]}],"SessionEnd":[{"hooks":[{"type":"command","command":"$c_sessionend"}]}]}}
+EOF
+      exclude_path '.claude/settings.local.json'
+    fi
     ;;
   devin)
     if [ "$RAW_LAUNCH" -eq 0 ]; then
@@ -5065,6 +5112,7 @@ pi | pi-signed) LAUNCH=${LAUNCH//__PIBIN__/"$(shell_quote "$PI_BIN")"} ;;
 cursor) LAUNCH=${LAUNCH//__CURSORBIN__/"$(shell_quote "$CURSOR_BIN")"} ;;
 gemini) LAUNCH=${LAUNCH//__GEMINISETTINGS__/"$(shell_quote "$STATE_REAL/$ID.gemini-settings.json")"} ;;
 omp) LAUNCH=${LAUNCH//__OMPBIN__/"$(shell_quote "$OMP_BIN")"} ;;
+copilot) LAUNCH=${LAUNCH//__COPILOTBIN__/"$(shell_quote "$COPILOT_BIN")"} ;;
 devin)
   LAUNCH=${LAUNCH//__DEVINBIN__/"$(shell_quote "$DEVIN_BIN")"}
   LAUNCH=${LAUNCH//__DEVINCONFIG__/"$(shell_quote "$STATE_REAL/$ID.devin-config.json")"}
@@ -5097,7 +5145,7 @@ case "$LAUNCH" in
   ;;
 esac
 case "$HARNESS" in
-claude | codex | opencode | pi | pi-signed | grok | kimi | gemini | muse | rovo | agy | devin)
+claude | codex | opencode | pi | pi-signed | grok | kimi | gemini | muse | rovo | agy | devin | copilot)
   LAUNCH="env -u CURSOR_AGENT -u CURSOR_INVOKED_AS -u GEMINI_CLI -u COPILOT_CLI $LAUNCH"
   ;;
 esac
