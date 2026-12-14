@@ -1,0 +1,4 @@
+not-busy <= ● Running the test suite to confirm the fix
+not-busy <= ● Working through the remaining items
+not-busy <= ◉ Loading: environment
+busy <= ● Working · 94 B ctrl+c interrupt

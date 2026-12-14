@@ -1,0 +1,9 @@
+ok - fm-harness: copilot detects by marker and anchored name; a claude ancestor still wins
+ok - session lock: copilot is anchored, decoys stay out
+ok - supervision instructions: copilot renders its async-bash protocol
+ok - fm-spawn: a copilot scout launches with trust, autonomy, model, effort, typed brief, and busy hooks
+ok - fm-spawn: copilot effort needs an explicit model; a copilot secondmate is refused
+ok - copilot hooks open and close the busy record and reject a stale generation
+ok - copilot control tables, liveness, composer, and delivery signals
+ok - fm-spawn: a worker launch clears the inherited COPILOT_CLI marker
+exit=0

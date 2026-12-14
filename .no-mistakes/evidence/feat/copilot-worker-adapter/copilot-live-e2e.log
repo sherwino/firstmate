@@ -1,0 +1,8 @@
+ok - GitHub Copilot CLI 1.0.126: spawn brief, model, effort, autonomy, trust, identity and Stop hook
+ok - GitHub Copilot CLI 1.0.126: worker commit carries no attribution and folder trust was not persisted
+ok - GitHub Copilot CLI 1.0.126: real fm-send doorbell read and acknowledged
+ok - GitHub Copilot CLI 1.0.126: idle interrupt sends one Ctrl+C and leaves Copilot running
+ok - GitHub Copilot CLI 1.0.126: one Ctrl+C cancels, preserves the agent, and invalidates busy state
+ok - GitHub Copilot CLI 1.0.126: /exit and native --resume session resume
+env -u NO_MISTAKES_GATE FM_COPILOT_SIGNALS_LIVE=1 bash   6.65s user 11.16s system 10% cpu 2:55.38 total
+exit=0
