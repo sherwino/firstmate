@@ -32,4 +32,4 @@ When that notification arrives for the arm:
 
 Copilot CLI has no verified Firstmate turn-end guard, so the async arm is the only wake path; never end a turn while work is under way without a confirmed live arm.
 The async arm is attached to the Copilot session and ends when that session exits, so a restarted session re-arms after its session-start digest.
-Copilot is verified as a primary harness only; workers and secondmates need `config/crew-harness` and `config/secondmate-harness` naming a verified worker harness such as `claude`.
+Copilot is verified as a primary harness and for crewmates and scouts; only secondmates need `config/secondmate-harness` naming another verified harness such as `claude`.

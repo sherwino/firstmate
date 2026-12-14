@@ -385,11 +385,11 @@ FM_DELIVERY_CLAUDE_BUSY_REGEX_DEFAULT='esc to interrupt|…[[:space:]]+\([0-9]+[
 FM_DELIVERY_DEVIN_BUSY_REGEX_DEFAULT='esc twice to interrupt|^[[:space:]]*❭ Guide Devin while it works$'
 # Copilot 1.0.125-1.0.126 renders one active-turn status row below its
 # composer, `● Working · 94 B ctrl+c interrupt` or `● Running bash · 15s · ...`,
-# whose leading spinner cycles ●/○/◉/◎ and whose counters are optional. The
-# `ctrl+c interrupt` token and the spinner-led `Working`/`Running` cell are
-# independent delivery signals; the idle row shows neither, and the startup
-# `◉ Loading:` row is not a turn. Neither is semantic worker-state evidence.
-FM_DELIVERY_COPILOT_BUSY_REGEX_DEFAULT='ctrl\+c interrupt|^[[:space:]]*(●|○|◉|◎)[[:space:]]+(Working([[:space:]]|$)|Running[[:space:]])'
+# whose counters are optional. Only the `ctrl+c interrupt` token is a delivery
+# signal: transcript entries also start with `●`, so a spinner-led `Working` or
+# `Running` cell is not distinctive. The idle row and the startup `◉ Loading:`
+# row lack the token. It is not semantic worker-state evidence.
+FM_DELIVERY_COPILOT_BUSY_REGEX_DEFAULT='ctrl\+c interrupt'
 FM_DELIVERY_CODEX_BUSY_REGEX_DEFAULT='esc to interrupt'
 FM_DELIVERY_OPENCODE_BUSY_REGEX_DEFAULT='esc interrupt'
 FM_DELIVERY_PI_BUSY_REGEX_DEFAULT='Working\.\.\.'

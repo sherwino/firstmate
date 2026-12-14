@@ -198,9 +198,8 @@ test_control_and_composer() {
     printf '%s\n' "$signal" | fm_busy_lines_match copilot || fail "copilot busy row not recognized: $signal"
     printf '%s\n' "$signal" | fm_busy_lines_match || fail "default union lost copilot: $signal"
   done
-  # Each signal carries the verdict alone, so losing one keeps the other.
-  printf ' ◎ Working · 12 B\n' | fm_busy_lines_match copilot || fail 'spinner-led Working row alone must read busy'
-  printf ' ● Running bash · 15s\n' | fm_busy_lines_match copilot || fail 'spinner-led Running row alone must read busy'
+  ! printf ' ● Running the test suite to confirm\n' | fm_busy_lines_match copilot || fail 'transcript Running entry read busy'
+  ! printf ' ● Working through the plan\n' | fm_busy_lines_match copilot || fail 'transcript Working entry read busy'
   ! printf ' ◉ Loading: 1 plugin, 7 hooks, 17 skills\n' | fm_busy_lines_match copilot || fail 'startup loading row read busy'
   printf ' ctrl+c interrupt\n' | fm_busy_lines_match copilot || fail 'interrupt token alone must read busy'
   ! printf ' Interactive · Allow All · / commands   Claude Haiku 4.5\n' | fm_busy_lines_match copilot \
